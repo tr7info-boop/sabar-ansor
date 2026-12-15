@@ -1,0 +1,2658 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>SABAR - Sistem Tabungan Ansor Ranting Bunbarat</title>
+    <style>
+        :root {
+            --emerald-950: #022c22;
+            --emerald-900: #064e3b;
+            --emerald-700: #047857;
+            --emerald-600: #059669;
+            --emerald-500: #10b981;
+            --emerald-100: #d1fae5;
+            --emerald-50: #ecfdf5;
+            --slate-900: #0f172a;
+            --slate-700: #334155;
+            --slate-500: #64748b;
+            --slate-400: #94a3b8;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50: #f8fafc;
+            --amber-600: #d97706;
+            --amber-50: #fffbeb;
+            --rose-600: #e11d48;
+            --rose-50: #fff1f2;
+            --white: #ffffff;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 6px 18px rgba(6, 78, 59, 0.10);
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --nav-height: 68px;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+            background-color: #eef2f6;
+            color: var(--slate-900);
+            font-size: clamp(13.5px, 3.6vw, 15px);
+            line-height: 1.45;
+            min-height: 100vh;
+        }
+
+        .app-shell {
+            max-width: 520px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: var(--slate-50);
+            position: relative;
+            box-shadow: 0 0 32px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font-family: inherit;
+            font-size: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: all 0.2s ease;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible,
+        a:focus-visible {
+            outline: 2px solid var(--emerald-600);
+            outline-offset: 2px;
+        }
+
+        /* TOP BAR */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-700) 100%);
+            color: var(--white);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 2px 10px rgba(6, 78, 59, 0.18);
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-text h1 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            line-height: 1.2;
+        }
+
+        .brand-text p {
+            margin: 0;
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.2;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .icon-btn-top {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.14);
+            color: var(--white);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn-top:hover {
+            background: rgba(255, 255, 255, 0.24);
+        }
+
+        .icon-btn-top.spinning svg {
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            padding: 14px 14px calc(var(--nav-height) + 24px + env(safe-area-inset-bottom));
+        }
+
+        .main-content.no-nav {
+            padding-bottom: 24px;
+        }
+
+        /* PREVIEW BANNER */
+        .preview-banner {
+            background: var(--amber-50);
+            border: 1px solid #fde68a;
+            color: #92400e;
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            font-size: 0.8rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        /* LOGIN SCREEN */
+        .login-wrap {
+            padding: 18px 4px 12px;
+        }
+
+        .login-hero {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .login-emblem {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 10px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--emerald-700), var(--emerald-900));
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-md);
+        }
+
+        .login-hero h2 {
+            margin: 0 0 4px;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--slate-900);
+        }
+
+        .login-hero p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--slate-500);
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--slate-200);
+        }
+
+        .role-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--slate-100);
+            padding: 4px;
+            border-radius: var(--radius-md);
+            margin-bottom: 16px;
+            gap: 4px;
+        }
+
+        .role-tab {
+            padding: 9px 10px;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            color: var(--slate-500);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .role-tab.active {
+            background: var(--white);
+            color: var(--emerald-700);
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+        }
+
+        /* FORM CONTROLS */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--slate-700);
+            margin-bottom: 5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1.5px solid var(--slate-200);
+            border-radius: var(--radius-md);
+            background: var(--white);
+            color: var(--slate-900);
+            transition: all 0.2s ease;
+        }
+
+        .form-control:hover {
+            border-color: var(--slate-400);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--emerald-600);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+        }
+
+        .input-with-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-with-btn .form-control {
+            padding-right: 44px;
+        }
+
+        .input-end-btn {
+            position: absolute;
+            right: 6px;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            color: var(--slate-500);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .input-end-btn:hover {
+            background: var(--slate-100);
+            color: var(--slate-900);
+        }
+
+        /* BUTTONS */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 16px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.92rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--emerald-600), var(--emerald-700));
+            color: var(--white);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.30);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--slate-100);
+            color: var(--slate-700);
+            border: 1px solid var(--slate-200);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--slate-200);
+        }
+
+        .btn-wa {
+            background: #16a34a;
+            color: var(--white);
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.24);
+        }
+
+        .btn-wa:hover {
+            background: #15803d;
+            transform: translateY(-1px);
+        }
+
+        .btn-sm {
+            padding: 7px 11px;
+            font-size: 0.8rem;
+            border-radius: var(--radius-sm);
+        }
+
+        /* GREETING STRIP */
+        .user-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            gap: 8px;
+        }
+
+        .user-strip h2 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--slate-900);
+        }
+
+        .user-strip p {
+            margin: 2px 0 0;
+            font-size: 0.78rem;
+            color: var(--slate-500);
+        }
+
+        .role-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--emerald-50);
+            color: var(--emerald-700);
+            border: 1px solid var(--emerald-100);
+            white-space: nowrap;
+        }
+
+        /* HERO BALANCE CARD (MEMBER) */
+        .hero-balance {
+            background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-600) 100%);
+            color: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-balance::after {
+            content: "";
+            position: absolute;
+            right: -24px;
+            top: -24px;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            pointer-events: none;
+        }
+
+        .hero-balance .lbl {
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.84);
+            margin-bottom: 4px;
+        }
+
+        .hero-balance .amount {
+            font-size: clamp(1.45rem, 6vw, 1.85rem);
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            margin-bottom: 8px;
+        }
+
+        .hero-balance .meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.76rem;
+            color: rgba(255, 255, 255, 0.88);
+            border-top: 1px solid rgba(255, 255, 255, 0.16);
+            padding-top: 8px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* METRIC GRID (2 KOLOM ANTI TUMPUK) */
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .metric-card {
+            background: var(--white);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+        }
+
+        .metric-card:hover {
+            border-color: var(--emerald-500);
+            transform: translateY(-1px);
+        }
+
+        .metric-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            gap: 6px;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--slate-500);
+        }
+
+        .metric-ico {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .ico-emerald {
+            background: var(--emerald-50);
+            color: var(--emerald-700);
+        }
+
+        .ico-amber {
+            background: var(--amber-50);
+            color: var(--amber-600);
+        }
+
+        .ico-slate {
+            background: var(--slate-100);
+            color: var(--slate-700);
+        }
+
+        .metric-value {
+            font-size: clamp(0.95rem, 3.8vw, 1.15rem);
+            font-weight: 800;
+            color: var(--slate-900);
+            word-break: break-word;
+        }
+
+        /* SECTION HEADER */
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 14px 0 8px;
+            gap: 8px;
+        }
+
+        .section-head h3 {
+            margin: 0;
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: var(--slate-900);
+        }
+
+        .link-btn {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--emerald-700);
+            padding: 4px 6px;
+            border-radius: 6px;
+        }
+
+        .link-btn:hover {
+            background: var(--emerald-50);
+        }
+
+        /* TRANSACTION & MEMBER LISTS (BARIS GENDUT RAPI, ANTI-ELLIPSIS) */
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .tx-card {
+            background: var(--white);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+        }
+
+        .tx-card:hover {
+            border-color: var(--emerald-500);
+        }
+
+        .tx-row-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .tx-left {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .tx-name {
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: var(--slate-900);
+            margin-bottom: 2px;
+            word-break: break-word;
+        }
+
+        .tx-id-date {
+            font-size: 0.74rem;
+            color: var(--slate-500);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 8px;
+        }
+
+        .tx-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .tx-nominal {
+            font-weight: 800;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+
+        .tx-nominal.setor {
+            color: var(--emerald-700);
+        }
+
+        .tx-nominal.tarik {
+            color: var(--rose-600);
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-top: 2px;
+        }
+
+        .badge-setor {
+            background: var(--emerald-50);
+            color: var(--emerald-700);
+        }
+
+        .badge-tarik {
+            background: var(--rose-50);
+            color: var(--rose-600);
+        }
+
+        .badge-aktif {
+            background: var(--emerald-50);
+            color: var(--emerald-700);
+        }
+
+        .badge-nonaktif {
+            background: var(--slate-100);
+            color: var(--slate-500);
+        }
+
+        .tx-row-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--slate-200);
+            font-size: 0.76rem;
+            color: var(--slate-600);
+            flex-wrap: wrap;
+        }
+
+        .tx-note {
+            flex: 1;
+            min-width: 140px;
+            color: var(--slate-500);
+            word-break: break-word;
+        }
+
+        .tx-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        /* SEARCH & FILTER BAR */
+        .filter-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chip-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: var(--white);
+            color: var(--slate-600);
+            border: 1px solid var(--slate-200);
+        }
+
+        .filter-chip.active {
+            background: var(--emerald-700);
+            color: var(--white);
+            border-color: var(--emerald-700);
+        }
+
+        /* FORM INPUT TABUNGAN */
+        .jenis-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .jenis-opt {
+            padding: 11px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--slate-200);
+            background: var(--white);
+            font-weight: 700;
+            color: var(--slate-600);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .jenis-opt.active-setor {
+            background: var(--emerald-50);
+            border-color: var(--emerald-600);
+            color: var(--emerald-700);
+        }
+
+        .jenis-opt.active-tarik {
+            background: var(--rose-50);
+            border-color: var(--rose-600);
+            color: var(--rose-600);
+        }
+
+        .quick-amounts {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .chip-amt {
+            padding: 6px 4px;
+            border-radius: var(--radius-sm);
+            font-size: 0.74rem;
+            font-weight: 600;
+            background: var(--slate-100);
+            color: var(--slate-700);
+            border: 1px solid var(--slate-200);
+            text-align: center;
+        }
+
+        .chip-amt:hover {
+            background: var(--emerald-50);
+            border-color: var(--emerald-500);
+            color: var(--emerald-700);
+        }
+
+        .info-box {
+            background: var(--emerald-50);
+            border: 1px solid var(--emerald-100);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            font-size: 0.8rem;
+            color: var(--emerald-900);
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .auto-id-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--slate-100);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-sm);
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--slate-700);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        /* BOTTOM NAVIGATION BAR (ANDROID STYLE) */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 520px;
+            height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+            padding-bottom: env(safe-area-inset-bottom);
+            background: var(--white);
+            border-top: 1px solid var(--slate-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            z-index: 40;
+            box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+        }
+
+        .nav-item {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            color: var(--slate-500);
+            font-size: 0.69rem;
+            font-weight: 600;
+            padding: 4px 2px;
+        }
+
+        .nav-item.active {
+            color: var(--emerald-700);
+        }
+
+        .nav-item.active .nav-ico-wrap {
+            background: var(--emerald-50);
+            color: var(--emerald-700);
+        }
+
+        .nav-ico-wrap {
+            width: 38px;
+            height: 26px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item-center .nav-fab {
+            width: 46px;
+            height: 46px;
+            margin-top: -18px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--emerald-600), var(--emerald-700));
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 14px rgba(5, 150, 105, 0.36);
+            border: 3px solid var(--white);
+            transition: all 0.2s ease;
+        }
+
+        .nav-item-center.active .nav-fab {
+            background: var(--emerald-900);
+            transform: scale(1.05);
+        }
+
+        /* MODAL & BOTTOM SHEET */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(2px);
+            z-index: 60;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 0;
+        }
+
+        @media (min-width: 540px) {
+            .modal-backdrop {
+                align-items: center;
+                padding: 16px;
+            }
+        }
+
+        .modal-sheet {
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: var(--white);
+            border-radius: 20px 20px 0 0;
+            padding: 18px 16px 22px;
+            box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.20);
+            animation: slideUp 0.2s ease-out;
+        }
+
+        @media (min-width: 540px) {
+            .modal-sheet {
+                border-radius: 18px;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--slate-100);
+        }
+
+        .modal-head h3 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--slate-900);
+        }
+
+        .receipt-box {
+            background: var(--slate-50);
+            border: 1px dashed var(--slate-300);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-bottom: 14px;
+            font-size: 0.84rem;
+        }
+
+        .receipt-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+        }
+
+        .receipt-line:last-child {
+            border-bottom: none;
+        }
+
+        .receipt-line span:first-child {
+            color: var(--slate-500);
+        }
+
+        .receipt-line span:last-child {
+            font-weight: 600;
+            color: var(--slate-900);
+            text-align: right;
+        }
+
+        .menu-list-btn {
+            width: 100%;
+            padding: 13px 12px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--slate-800);
+            font-weight: 600;
+            text-align: left;
+            background: var(--slate-50);
+            margin-bottom: 8px;
+            border: 1px solid var(--slate-200);
+        }
+
+        .menu-list-btn:hover {
+            background: var(--emerald-50);
+            border-color: var(--emerald-500);
+            color: var(--emerald-900);
+        }
+
+        .menu-list-btn.danger {
+            color: var(--rose-600);
+            background: var(--rose-50);
+            border-color: #fecdd3;
+        }
+
+        /* TOAST */
+        .toast-container {
+            position: fixed;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 90;
+            width: calc(100% - 28px);
+            max-width: 460px;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            pointer-events: auto;
+            padding: 11px 14px;
+            border-radius: var(--radius-md);
+            color: var(--white);
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: fadeSlide 0.2s ease;
+        }
+
+        .toast-success {
+            background: var(--emerald-900);
+        }
+
+        .toast-error {
+            background: var(--rose-600);
+        }
+
+        .toast-info {
+            background: var(--slate-900);
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 26px 14px;
+            color: var(--slate-500);
+            background: var(--white);
+            border: 1px dashed var(--slate-200);
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+        }
+
+        .loading-box {
+            text-align: center;
+            padding: 24px 12px;
+            color: var(--slate-500);
+            font-size: 0.85rem;
+        }
+
+        .load-more-wrap {
+            margin-top: 12px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-shell">
+        <div class="toast-container" id="toastContainer"></div>
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+            <div class="brand-row">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+                        <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>SABAR</h1>
+                    <p>Tabungan Ansor Ranting Bunbarat</p>
+                </div>
+            </div>
+            <div class="topbar-actions" id="topbarActions" style="display:none;">
+                <button type="button" class="icon-btn-top" id="btnForceRefresh" title="Refresh Data"
+                    aria-label="Refresh Data">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                        <path d="M16 16h5v5" />
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content no-nav" id="mainContent">
+            <div id="previewNotice" class="preview-banner hidden">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    style="flex-shrink:0;margin-top:1px;">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                <div><strong>Mode Pratinjau Lokal:</strong> Halaman dibuka di luar Google Apps Script. Deploy kode ke
+                    Google Apps Script untuk terhubung dengan database Google Sheets.</div>
+            </div>
+
+            <!-- VIEW: LOGIN -->
+            <section id="viewLogin" class="login-wrap">
+                <div class="login-hero">
+                    <div class="login-emblem">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+                            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+                        </svg>
+                    </div>
+                    <h2>Selamat Datang di SABAR</h2>
+                    <p>Sistem Tabungan Ansor Ranting Bunbarat</p>
+                </div>
+
+                <div class="card">
+                    <div class="role-tabs">
+                        <button type="button" class="role-tab active" id="tabRoleAnggota" data-role="anggota">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                            Anggota
+                        </button>
+                        <button type="button" class="role-tab" id="tabRolePengurus" data-role="pengurus">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            </svg>
+                            Pengurus
+                        </button>
+                    </div>
+
+                    <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();">
+                        <div class="form-group">
+                            <label class="form-label" id="lblLoginId" for="loginIdentifier">Nomor WhatsApp / ID
+                                Anggota</label>
+                            <input type="text" class="form-control" id="loginIdentifier"
+                                placeholder="Contoh: 081234567891" autocomplete="username" required />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="loginPin">PIN Keamanan</label>
+                            <div class="input-with-btn">
+                                <input type="password" inputmode="numeric" class="form-control" id="loginPin"
+                                    placeholder="Masukkan PIN (contoh awal: 123456)" autocomplete="current-password"
+                                    required />
+                                <button type="button" class="input-end-btn" id="btnToggleLoginPin"
+                                    aria-label="Tampilkan PIN">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block" id="btnLoginSubmit">
+                            Masuk Aplikasi
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- VIEW: PENGURUS BERANDA -->
+            <section id="viewPengurusBeranda" class="hidden"></section>
+
+            <!-- VIEW: PENGURUS INPUT TABUNGAN -->
+            <section id="viewPengurusInput" class="hidden"></section>
+
+            <!-- VIEW: PENGURUS RIWAYAT -->
+            <section id="viewPengurusRiwayat" class="hidden"></section>
+
+            <!-- VIEW: PENGURUS ANGGOTA -->
+            <section id="viewPengurusAnggota" class="hidden"></section>
+
+            <!-- VIEW: ANGGOTA BERANDA -->
+            <section id="viewAnggotaBeranda" class="hidden"></section>
+
+            <!-- VIEW: ANGGOTA MUTASI -->
+            <section id="viewAnggotaMutasi" class="hidden"></section>
+
+            <!-- VIEW: ANGGOTA AKUN -->
+            <section id="viewAnggotaAkun" class="hidden"></section>
+        </main>
+
+        <!-- BOTTOM NAV PENGURUS -->
+        <nav class="bottom-nav hidden" id="navPengurus" aria-label="Navigasi Pengurus">
+            <button type="button" class="nav-item active" data-tab="p-beranda">
+                <span class="nav-ico-wrap">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                        <polyline points="9 22 9 12 15 12 15 22" />
+                    </svg>
+                </span>
+                <span>Beranda</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="p-riwayat">
+                <span class="nav-ico-wrap">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                    </svg>
+                </span>
+                <span>Riwayat</span>
+            </button>
+            <button type="button" class="nav-item nav-item-center" data-tab="p-input">
+                <span class="nav-fab">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.4">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                </span>
+                <span>Input</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="p-anggota">
+                <span class="nav-ico-wrap">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                </span>
+                <span>Anggota</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="p-lainnya">
+                <span class="nav-ico-wrap">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="1" />
+                        <circle cx="19" cy="12" r="1" />
+                        <circle cx="5" cy="12" r="1" />
+                    </svg>
+                </span>
+                <span>Lainnya</span>
+            </button>
+        </nav>
+
+        <!-- BOTTOM NAV ANGGOTA -->
+        <nav class="bottom-nav hidden" id="navAnggota" aria-label="Navigasi Anggota">
+            <button type="button" class="nav-item active" data-tab="a-beranda">
+                <span class="nav-ico-wrap">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                        <polyline points="9 22 9 12 15 12 15 22" />
+                    </svg>
+                </span>
+                <span>Beranda</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="a-mutasi">
+                <span class="nav-ico-wrap">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="17 1 21 5 17 9" />
+                        <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                        <polyline points="7 23 3 19 7 15" />
+                        <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                    </svg>
+                </span>
+                <span>Mutasi</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="a-akun">
+                <span class="nav-ico-wrap">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                    </svg>
+                </span>
+                <span>Akun</span>
+            </button>
+        </nav>
+
+        <!-- MODAL BACKDROP -->
+        <div class="modal-backdrop hidden" id="modalBackdrop">
+            <div class="modal-sheet" id="modalSheet" role="dialog" aria-modal="true"></div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var HAS_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
+            var STORAGE_KEY = 'SABAR_AUTH_V1';
+
+            var appState = {
+                token: '',
+                user: null,
+                loginRole: 'anggota',
+                currentTab: 'p-beranda',
+                txFormJenis: 'Setor',
+                txById: {},
+                memberById: {},
+                cache: {
+                    dashboard: null,
+                    riwayat: null,
+                    anggota: null
+                },
+                riwayatFilter: {
+                    search: '',
+                    jenis: 'Semua',
+                    offset: 0,
+                    limit: 15
+                },
+                anggotaFilter: {
+                    search: '',
+                    status: 'Semua',
+                    offset: 0,
+                    limit: 20
+                }
+            };
+
+            // ======================================================================
+            // UTILITAS UI & FORMATTER (TANPA NESTED TEMPLATE LITERALS)
+            // ======================================================================
+
+            function escHtml(str) {
+                return String(str === null || str === undefined ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function formatRp(num) {
+                var n = Math.round(Number(num) || 0);
+                var prefix = n < 0 ? '-Rp ' : 'Rp ';
+                return prefix + Math.abs(n).toLocaleString('id-ID');
+            }
+
+            function formatShortDate(str) {
+                if (!str) return '-';
+                var parts = String(str).split(' ');
+                var d = parts[0] ? parts[0].split('-') : [];
+                if (d.length === 3) {
+                    return d[2] + '/' + d[1] + '/' + d[0] + (parts[1] ? ' ' + parts[1].substring(0, 5) : '');
+                }
+                return str;
+            }
+
+            function showToast(msg, type) {
+                var box = document.getElementById('toastContainer');
+                var el = document.createElement('div');
+                el.className = 'toast toast-' + (type || 'info');
+                el.textContent = msg;
+                box.appendChild(el);
+                setTimeout(function () {
+                    if (el.parentNode) el.parentNode.removeChild(el);
+                }, 3600);
+            }
+
+            function runGas(fnName, argsArray, onSuccess, onError) {
+                if (!HAS_GAS) {
+                    if (onError) {
+                        onError(new Error('Aplikasi belum terhubung ke Google Apps Script. Silakan deploy terlebih dahulu.'));
+                    }
+                    return;
+                }
+                var runner = google.script.run
+                    .withSuccessHandler(function (res) {
+                        if (res && res.ok === false && res.message && res.message.indexOf('SESSION_EXPIRED') === 0) {
+                            forceLogout('Sesi login Anda telah berakhir. Silakan masuk kembali.');
+                            return;
+                        }
+                        if (onSuccess) onSuccess(res);
+                    })
+                    .withFailureHandler(function (err) {
+                        var msg = (err && err.message) ? err.message : 'Gagal menghubungi server.';
+                        if (msg.indexOf('SESSION_EXPIRED') === 0) {
+                            forceLogout('Sesi login Anda telah berakhir. Silakan masuk kembali.');
+                            return;
+                        }
+                        if (onError) {
+                            onError(new Error(msg));
+                        } else {
+                            showToast(msg, 'error');
+                        }
+                    });
+
+                runner[fnName].apply(runner, argsArray);
+            }
+
+            function saveSessionLocal(token, user) {
+                appState.token = token;
+                appState.user = user;
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({ token: token, user: user }));
+                } catch (e) { }
+            }
+
+            function clearSessionLocal() {
+                appState.token = '';
+                appState.user = null;
+                appState.cache = { dashboard: null, riwayat: null, anggota: null };
+                appState.txById = {};
+                appState.memberById = {};
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                } catch (e) { }
+            }
+
+            function forceLogout(toastMsg) {
+                var tok = appState.token;
+                clearSessionLocal();
+                if (tok && HAS_GAS) {
+                    try { google.script.run.logoutUser(tok); } catch (e) { }
+                }
+                showLoginView();
+                if (toastMsg) showToast(toastMsg, 'info');
+            }
+
+            function buildWaReceiptText(tx) {
+                var jenisLabel = tx.jenis === 'Setor' ? 'SETOR TABUNGAN' : 'TARIK TABUNGAN';
+                return [
+                    '*STRUK TABUNGAN SABAR*',
+                    '*GP Ansor Ranting Bunbarat*',
+                    '--------------------------------',
+                    'No. Bukti : ' + tx.id,
+                    'Tanggal   : ' + formatShortDate(tx.tanggal),
+                    'Anggota   : ' + tx.namaAnggota,
+                    'Jenis     : ' + jenisLabel,
+                    'Nominal   : ' + formatRp(tx.nominal),
+                    'Saldo Kini: ' + formatRp(tx.saldoSesudah),
+                    'Catatan   : ' + (tx.keterangan || '-'),
+                    '--------------------------------',
+                    'Terima kasih atas komitmennya.',
+                    '_Dicatat oleh: ' + (tx.dicatatOleh || 'Pengurus') + '_'
+                ].join('\n');
+            }
+
+            function buildWaUrl(tx) {
+                var phone = String(tx.noWa || '').replace(/[^0-9]/g, '');
+                if (phone.indexOf('0') === 0) phone = '62' + phone.substring(1);
+                var text = encodeURIComponent(buildWaReceiptText(tx));
+                return 'https://wa.me/' + phone + '?text=' + text;
+            }
+
+            // ======================================================================
+            // MODAL MANAGEMENT
+            // ======================================================================
+
+            function openModal(htmlContent) {
+                var backdrop = document.getElementById('modalBackdrop');
+                var sheet = document.getElementById('modalSheet');
+                sheet.innerHTML = htmlContent;
+                backdrop.classList.remove('hidden');
+            }
+
+            function closeModal() {
+                var backdrop = document.getElementById('modalBackdrop');
+                var sheet = document.getElementById('modalSheet');
+                backdrop.classList.add('hidden');
+                sheet.innerHTML = '';
+            }
+
+            document.getElementById('modalBackdrop').addEventListener('click', function (e) {
+                if (e.target === document.getElementById('modalBackdrop')) {
+                    closeModal();
+                }
+            });
+
+            // ======================================================================
+            // NAVIGASI & VIEW ROUTING
+            // ======================================================================
+
+            function hideAllViews() {
+                var ids = [
+                    'viewLogin',
+                    'viewPengurusBeranda', 'viewPengurusInput', 'viewPengurusRiwayat', 'viewPengurusAnggota',
+                    'viewAnggotaBeranda', 'viewAnggotaMutasi', 'viewAnggotaAkun'
+                ];
+                for (var i = 0; i < ids.length; i++) {
+                    document.getElementById(ids[i]).classList.add('hidden');
+                }
+            }
+
+            function showLoginView() {
+                hideAllViews();
+                document.getElementById('viewLogin').classList.remove('hidden');
+                document.getElementById('navPengurus').classList.add('hidden');
+                document.getElementById('navAnggota').classList.add('hidden');
+                document.getElementById('topbarActions').style.display = 'none';
+                document.getElementById('mainContent').classList.add('no-nav');
+            }
+
+            function enterAppShell() {
+                document.getElementById('topbarActions').style.display = 'flex';
+                document.getElementById('mainContent').classList.remove('no-nav');
+                if (appState.user.role === 'pengurus') {
+                    document.getElementById('navPengurus').classList.remove('hidden');
+                    document.getElementById('navAnggota').classList.add('hidden');
+                    switchTab('p-beranda');
+                } else {
+                    document.getElementById('navAnggota').classList.remove('hidden');
+                    document.getElementById('navPengurus').classList.add('hidden');
+                    switchTab('a-beranda');
+                }
+            }
+
+            function setActiveBottomNav(navId, tabName) {
+                var items = document.querySelectorAll('#' + navId + ' .nav-item');
+                for (var i = 0; i < items.length; i++) {
+                    if (items[i].getAttribute('data-tab') === tabName) {
+                        items[i].classList.add('active');
+                    } else {
+                        items[i].classList.remove('active');
+                    }
+                }
+            }
+
+            function switchTab(tabName) {
+                if (tabName === 'p-lainnya') {
+                    openLainnyaSheet();
+                    return;
+                }
+                appState.currentTab = tabName;
+                hideAllViews();
+
+                if (appState.user && appState.user.role === 'pengurus') {
+                    setActiveBottomNav('navPengurus', tabName);
+                    if (tabName === 'p-beranda') {
+                        document.getElementById('viewPengurusBeranda').classList.remove('hidden');
+                        loadDashboardView(false);
+                    } else if (tabName === 'p-input') {
+                        document.getElementById('viewPengurusInput').classList.remove('hidden');
+                        renderPengurusInputView();
+                    } else if (tabName === 'p-riwayat') {
+                        document.getElementById('viewPengurusRiwayat').classList.remove('hidden');
+                        loadRiwayatView(false);
+                    } else if (tabName === 'p-anggota') {
+                        document.getElementById('viewPengurusAnggota').classList.remove('hidden');
+                        loadAnggotaView(false);
+                    }
+                } else if (appState.user && appState.user.role === 'anggota') {
+                    setActiveBottomNav('navAnggota', tabName);
+                    if (tabName === 'a-beranda') {
+                        document.getElementById('viewAnggotaBeranda').classList.remove('hidden');
+                        loadDashboardView(false);
+                    } else if (tabName === 'a-mutasi') {
+                        document.getElementById('viewAnggotaMutasi').classList.remove('hidden');
+                        loadRiwayatView(false);
+                    } else if (tabName === 'a-akun') {
+                        document.getElementById('viewAnggotaAkun').classList.remove('hidden');
+                        renderAnggotaAkunView();
+                    }
+                }
+            }
+
+            // ======================================================================
+            // LOGIN LOGIC
+            // ======================================================================
+
+            function setLoginRole(role) {
+                appState.loginRole = role;
+                var tabA = document.getElementById('tabRoleAnggota');
+                var tabP = document.getElementById('tabRolePengurus');
+                var lbl = document.getElementById('lblLoginId');
+                var inp = document.getElementById('loginIdentifier');
+
+                if (role === 'pengurus') {
+                    tabP.classList.add('active');
+                    tabA.classList.remove('active');
+                    lbl.textContent = 'Username Pengurus';
+                    inp.placeholder = 'Contoh: bendahara';
+                } else {
+                    tabA.classList.add('active');
+                    tabP.classList.remove('active');
+                    lbl.textContent = 'Nomor WhatsApp / ID Anggota';
+                    inp.placeholder = 'Contoh: 081234567891';
+                }
+            }
+
+            document.getElementById('tabRoleAnggota').addEventListener('click', function () { setLoginRole('anggota'); });
+            document.getElementById('tabRolePengurus').addEventListener('click', function () { setLoginRole('pengurus'); });
+
+            document.getElementById('btnToggleLoginPin').addEventListener('click', function () {
+                var inp = document.getElementById('loginPin');
+                inp.type = inp.type === 'password' ? 'text' : 'password';
+            });
+
+            window.handleLogin = function () {
+                var btn = document.getElementById('btnLoginSubmit');
+                var identifier = String(document.getElementById('loginIdentifier').value || '').trim();
+                var pin = String(document.getElementById('loginPin').value || '').trim();
+                var role = String(appState.loginRole);
+
+                if (!identifier || !pin) {
+                    showToast('Mohon lengkapi data login Anda.', 'error');
+                    return;
+                }
+
+                btn.disabled = true;
+                btn.textContent = 'Memeriksa akun...';
+
+                runGas('loginUser', [role, identifier, pin], function (res) {
+                    btn.disabled = false;
+                    btn.textContent = 'Masuk Aplikasi';
+                    if (res && res.ok) {
+                        saveSessionLocal(res.token, res.user);
+                        document.getElementById('loginPin').value = '';
+                        showToast('Selamat datang, ' + res.user.nama, 'success');
+                        enterAppShell();
+                    } else {
+                        showToast((res && res.message) ? res.message : 'Login gagal.', 'error');
+                    }
+                }, function (err) {
+                    btn.disabled = false;
+                    btn.textContent = 'Masuk Aplikasi';
+                    showToast(err.message, 'error');
+                });
+            };
+
+            // ======================================================================
+            // DASHBOARD VIEW (CACHE-FIRST)
+            // ======================================================================
+
+            function loadDashboardView(forceServer) {
+                if (!forceServer && appState.cache.dashboard) {
+                    renderDashboardFromData(appState.cache.dashboard);
+                    return;
+                }
+                var targetId = appState.user.role === 'pengurus' ? 'viewPengurusBeranda' : 'viewAnggotaBeranda';
+                document.getElementById(targetId).innerHTML = '<div class="loading-box">Memuat ringkasan tabungan...</div>';
+
+                runGas('getDashboardData', [appState.token], function (res) {
+                    if (res && res.ok) {
+                        appState.cache.dashboard = res;
+                        if (res.activeMembers) {
+                            for (var i = 0; i < res.activeMembers.length; i++) {
+                                appState.memberById[res.activeMembers[i].id] = res.activeMembers[i];
+                            }
+                        }
+                        renderDashboardFromData(res);
+                    } else {
+                        document.getElementById(targetId).innerHTML = '<div class="empty-state">' + escHtml(res ? res.message : 'Gagal memuat data.') + '</div>';
+                    }
+                }, function (err) {
+                    document.getElementById(targetId).innerHTML = '<div class="empty-state">' + escHtml(err.message) + '</div>';
+                });
+            }
+
+            function renderTransactionCardHtml(tx, isPengurus) {
+                appState.txById[tx.id] = tx;
+                var isSetor = tx.jenis === 'Setor';
+                var sign = isSetor ? '+' : '-';
+                var cls = isSetor ? 'setor' : 'tarik';
+                var badgeCls = isSetor ? 'badge-setor' : 'badge-tarik';
+
+                var html = '' +
+                    '<div class="tx-card">' +
+                    '<div class="tx-row-top">' +
+                    '<div class="tx-left">' +
+                    '<div class="tx-name">' + escHtml(tx.namaAnggota) + '</div>' +
+                    '<div class="tx-id-date">' +
+                    '<span>' + escHtml(tx.id) + '</span>' +
+                    '<span>' + escHtml(formatShortDate(tx.tanggal)) + '</span>' +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="tx-right">' +
+                    '<div class="tx-nominal ' + cls + '">' + sign + ' ' + escHtml(formatRp(tx.nominal)) + '</div>' +
+                    '<span class="badge ' + badgeCls + '">' + escHtml(tx.jenis) + '</span>' +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="tx-row-bottom">' +
+                    '<div class="tx-note">' + escHtml(tx.keterangan || '-') + ' · Saldo: <strong>' + escHtml(formatRp(tx.saldoSesudah)) + '</strong></div>' +
+                    '<div class="tx-actions">' +
+                    '<button type="button" class="btn btn-secondary btn-sm" data-action="view-receipt" data-id="' + escHtml(tx.id) + '">' +
+                    (isPengurus ? 'Struk / Kirim WA' : 'Lihat Struk') +
+                    '</button>' +
+                    '</div>' +
+                    '</div>' +
+                    '</div>';
+                return html;
+            }
+
+            function renderDashboardFromData(data) {
+                var i;
+                if (data.role === 'pengurus') {
+                    var m = data.metrics;
+                    var recentHtml = '';
+                    if (data.recentTransactions && data.recentTransactions.length > 0) {
+                        for (i = 0; i < data.recentTransactions.length; i++) {
+                            recentHtml += renderTransactionCardHtml(data.recentTransactions[i], true);
+                        }
+                    } else {
+                        recentHtml = '<div class="empty-state">Belum ada transaksi tabungan yang tercatat.</div>';
+                    }
+
+                    var htmlP = '' +
+                        '<div class="user-strip">' +
+                        '<div>' +
+                        '<h2>Halo, ' + escHtml(appState.user.nama) + '</h2>' +
+                        '<p>' + escHtml(appState.user.jabatan || 'Pengurus Ranting') + '</p>' +
+                        '</div>' +
+                        '<span class="role-pill">Mode Pengurus</span>' +
+                        '</div>' +
+                        '<div class="metric-grid">' +
+                        '<div class="metric-card">' +
+                        '<div class="metric-top">' +
+                        '<span class="metric-label">Total Saldo Kas</span>' +
+                        '<span class="metric-ico ico-emerald"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span>' +
+                        '</div>' +
+                        '<div class="metric-value">' + escHtml(formatRp(m.totalSaldoKas)) + '</div>' +
+                        '</div>' +
+                        '<div class="metric-card">' +
+                        '<div class="metric-top">' +
+                        '<span class="metric-label">Anggota Aktif</span>' +
+                        '<span class="metric-ico ico-slate"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>' +
+                        '</div>' +
+                        '<div class="metric-value">' + escHtml(m.anggotaAktif) + ' Sahabat</div>' +
+                        '</div>' +
+                        '<div class="metric-card">' +
+                        '<div class="metric-top">' +
+                        '<span class="metric-label">Setor Bulan Ini</span>' +
+                        '<span class="metric-ico ico-emerald"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></span>' +
+                        '</div>' +
+                        '<div class="metric-value">' + escHtml(formatRp(m.setorBulanIni)) + '</div>' +
+                        '</div>' +
+                        '<div class="metric-card">' +
+                        '<div class="metric-top">' +
+                        '<span class="metric-label">Tarik Bulan Ini</span>' +
+                        '<span class="metric-ico ico-amber"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></span>' +
+                        '</div>' +
+                        '<div class="metric-value">' + escHtml(formatRp(m.tarikBulanIni)) + '</div>' +
+                        '</div>' +
+                        '</div>' +
+                        '<div class="section-head">' +
+                        '<h3>Transaksi Terbaru</h3>' +
+                        '<button type="button" class="link-btn" data-jump="p-riwayat">Lihat Semua</button>' +
+                        '</div>' +
+                        '<div class="item-list">' + recentHtml + '</div>';
+
+                    document.getElementById('viewPengurusBeranda').innerHTML = htmlP;
+                    return;
+                }
+
+                // Mode Anggota
+                var mb = data.member;
+                var myRecentHtml = '';
+                if (data.recentTransactions && data.recentTransactions.length > 0) {
+                    for (i = 0; i < data.recentTransactions.length; i++) {
+                        myRecentHtml += renderTransactionCardHtml(data.recentTransactions[i], false);
+                    }
+                } else {
+                    myRecentHtml = '<div class="empty-state">Belum ada riwayat transaksi tabungan Anda.</div>';
+                }
+
+                var htmlA = '' +
+                    '<div class="user-strip">' +
+                    '<div>' +
+                    '<h2>Assalamu\'alaikum, ' + escHtml(mb.nama) + '</h2>' +
+                    '<p>ID Anggota: ' + escHtml(mb.id) + '</p>' +
+                    '</div>' +
+                    '<span class="role-pill">Anggota Aktif</span>' +
+                    '</div>' +
+                    '<div class="hero-balance">' +
+                    '<div class="lbl">Saldo Tabungan Saat Ini</div>' +
+                    '<div class="amount">' + escHtml(formatRp(mb.saldo)) + '</div>' +
+                    '<div class="meta">' +
+                    '<span>No. WA: +' + escHtml(mb.noWa) + '</span>' +
+                    '<span>GP Ansor Ranting Bunbarat</span>' +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="metric-grid">' +
+                    '<div class="metric-card">' +
+                    '<div class="metric-top"><span class="metric-label">Total Setoran</span><span class="metric-ico ico-emerald"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></span></div>' +
+                    '<div class="metric-value">' + escHtml(formatRp(mb.totalSetor)) + '</div>' +
+                    '</div>' +
+                    '<div class="metric-card">' +
+                    '<div class="metric-top"><span class="metric-label">Total Penarikan</span><span class="metric-ico ico-amber"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></span></div>' +
+                    '<div class="metric-value">' + escHtml(formatRp(mb.totalTarik)) + '</div>' +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="section-head">' +
+                    '<h3>Mutasi Terakhir</h3>' +
+                    '<button type="button" class="link-btn" data-jump="a-mutasi">Semua Mutasi</button>' +
+                    '</div>' +
+                    '<div class="item-list">' + myRecentHtml + '</div>';
+
+                document.getElementById('viewAnggotaBeranda').innerHTML = htmlA;
+            }
+
+            // ======================================================================
+            // INPUT TABUNGAN (PENGURUS)
+            // ======================================================================
+
+            function renderPengurusInputView() {
+                var container = document.getElementById('viewPengurusInput');
+                if (!appState.cache.dashboard) {
+                    container.innerHTML = '<div class="loading-box">Menyiapkan formulir transaksi...</div>';
+                    runGas('getDashboardData', [appState.token], function (res) {
+                        if (res && res.ok) {
+                            appState.cache.dashboard = res;
+                            for (var i = 0; i < res.activeMembers.length; i++) {
+                                appState.memberById[res.activeMembers[i].id] = res.activeMembers[i];
+                            }
+                            drawInputForm(res.activeMembers || [], res.nextTxId || 'TAB-AUTO');
+                        } else {
+                            container.innerHTML = '<div class="empty-state">' + escHtml(res ? res.message : 'Gagal memuat daftar anggota.') + '</div>';
+                        }
+                    });
+                    return;
+                }
+                drawInputForm(appState.cache.dashboard.activeMembers || [], appState.cache.dashboard.nextTxId || 'TAB-AUTO');
+            }
+
+            function drawInputForm(members, nextTxId) {
+                var optionsHtml = '<option value="">-- Pilih Anggota Ansor --</option>';
+                for (var i = 0; i < members.length; i++) {
+                    var mb = members[i];
+                    optionsHtml += '<option value="' + escHtml(mb.id) + '">' + escHtml(mb.nama) + ' (' + escHtml(formatRp(mb.saldo)) + ')</option>';
+                }
+
+                var isSetor = appState.txFormJenis === 'Setor';
+                var html = '' +
+                    '<div class="section-head" style="margin-top:0;">' +
+                    '<h3>Catat Transaksi Tabungan</h3>' +
+                    '<span class="auto-id-badge" id="txNextIdBadge">' + escHtml(nextTxId) + '</span>' +
+                    '</div>' +
+                    '<div class="card">' +
+                    '<form id="txForm" onsubmit="event.preventDefault(); submitTransaksi();">' +
+                    '<div class="jenis-toggle">' +
+                    '<button type="button" class="jenis-opt ' + (isSetor ? 'active-setor' : '') + '" data-jenis="Setor">Setor Tabungan</button>' +
+                    '<button type="button" class="jenis-opt ' + (!isSetor ? 'active-tarik' : '') + '" data-jenis="Tarik">Tarik Tabungan</button>' +
+                    '</div>' +
+                    '<div class="form-group">' +
+                    '<label class="form-label" for="txMemberFilter">Cari Cepat Anggota</label>' +
+                    '<input type="text" class="form-control" id="txMemberFilter" placeholder="Ketik nama untuk menyaring daftar..." />' +
+                    '</div>' +
+                    '<div class="form-group">' +
+                    '<label class="form-label" for="txMemberSelect">Pilih Anggota</label>' +
+                    '<select class="form-control" id="txMemberSelect" required>' + optionsHtml + '</select>' +
+                    '</div>' +
+                    '<div id="txSelectedMemberInfo" class="info-box hidden"></div>' +
+                    '<div class="form-group">' +
+                    '<label class="form-label" for="txNominal">Nominal (Rp)</label>' +
+                    '<input type="number" inputmode="numeric" min="1000" step="500" class="form-control" id="txNominal" placeholder="Contoh: 50000" required />' +
+                    '<div class="quick-amounts">' +
+                    '<button type="button" class="chip-amt" data-amt="10000">10 rb</button>' +
+                    '<button type="button" class="chip-amt" data-amt="20000">20 rb</button>' +
+                    '<button type="button" class="chip-amt" data-amt="50000">50 rb</button>' +
+                    '<button type="button" class="chip-amt" data-amt="100000">100 rb</button>' +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="form-group">' +
+                    '<label class="form-label" for="txKeterangan">Catatan / Keterangan</label>' +
+                    '<input type="text" class="form-control" id="txKeterangan" maxlength="160" placeholder="Contoh: Tabungan rutin minggu ini" />' +
+                    '</div>' +
+                    '<button type="submit" class="btn btn-primary btn-block" id="btnTxSubmit">' +
+                    'Simpan &amp; Siapkan Notif WA' +
+                    '</button>' +
+                    '</form>' +
+                    '</div>';
+
+                var container = document.getElementById('viewPengurusInput');
+                container.innerHTML = html;
+
+                // Bind interactions
+                var jenisBtns = container.querySelectorAll('.jenis-opt');
+                for (var j = 0; j < jenisBtns.length; j++) {
+                    jenisBtns[j].addEventListener('click', function () {
+                        appState.txFormJenis = this.getAttribute('data-jenis');
+                        updateJenisToggleUI();
+                        updateSelectedMemberPreview();
+                    });
+                }
+
+                document.getElementById('txMemberFilter').addEventListener('input', function () {
+                    var q = String(this.value || '').trim().toLowerCase();
+                    var sel = document.getElementById('txMemberSelect');
+                    var opts = '<option value="">-- Pilih Anggota Ansor --</option>';
+                    for (var k = 0; k < members.length; k++) {
+                        var m = members[k];
+                        if (!q || m.nama.toLowerCase().indexOf(q) !== -1 || m.id.toLowerCase().indexOf(q) !== -1) {
+                            opts += '<option value="' + escHtml(m.id) + '">' + escHtml(m.nama) + ' (' + escHtml(formatRp(m.saldo)) + ')</option>';
+                        }
+                    }
+                    sel.innerHTML = opts;
+                    updateSelectedMemberPreview();
+                });
+
+                document.getElementById('txMemberSelect').addEventListener('change', updateSelectedMemberPreview);
+                document.getElementById('txNominal').addEventListener('input', updateSelectedMemberPreview);
+
+                var amtBtns = container.querySelectorAll('.chip-amt');
+                for (var a = 0; a < amtBtns.length; a++) {
+                    amtBtns[a].addEventListener('click', function () {
+                        document.getElementById('txNominal').value = this.getAttribute('data-amt');
+                        updateSelectedMemberPreview();
+                    });
+                }
+            }
+
+            function updateJenisToggleUI() {
+                var btns = document.querySelectorAll('#viewPengurusInput .jenis-opt');
+                for (var i = 0; i < btns.length; i++) {
+                    var j = btns[i].getAttribute('data-jenis');
+                    btns[i].classList.remove('active-setor', 'active-tarik');
+                    if (j === appState.txFormJenis) {
+                        btns[i].classList.add(j === 'Setor' ? 'active-setor' : 'active-tarik');
+                    }
+                }
+            }
+
+            function updateSelectedMemberPreview() {
+                var selEl = document.getElementById('txMemberSelect');
+                var box = document.getElementById('txSelectedMemberInfo');
+                if (!selEl || !box) return;
+                var memberId = selEl.value;
+                if (!memberId || !appState.memberById[memberId]) {
+                    box.classList.add('hidden');
+                    return;
+                }
+                var mb = appState.memberById[memberId];
+                var nominal = parseInt(document.getElementById('txNominal').value, 10) || 0;
+                var estimasi = appState.txFormJenis === 'Setor' ? (mb.saldo + nominal) : (mb.saldo - nominal);
+                var estimasiLabel = estimasi < 0 ? '<strong style="color:#e11d48;">Saldo tidak cukup!</strong>' : '<strong>' + escHtml(formatRp(estimasi)) + '</strong>';
+
+                box.innerHTML = '' +
+                    '<div>Saldo kini: <strong>' + escHtml(formatRp(mb.saldo)) + '</strong></div>' +
+                    '<div>Estimasi akhir: ' + estimasiLabel + '</div>';
+                box.classList.remove('hidden');
+            }
+
+            window.submitTransaksi = function () {
+                var btn = document.getElementById('btnTxSubmit');
+                var idAnggota = String(document.getElementById('txMemberSelect').value || '').trim();
+                var nominal = parseInt(document.getElementById('txNominal').value, 10) || 0;
+                var keterangan = String(document.getElementById('txKeterangan').value || '').trim();
+                var jenis = String(appState.txFormJenis);
+
+                if (!idAnggota) {
+                    showToast('Silakan pilih anggota terlebih dahulu.', 'error');
+                    return;
+                }
+                if (nominal <= 0) {
+                    showToast('Masukkan nominal tabungan yang valid.', 'error');
+                    return;
+                }
+
+                btn.disabled = true;
+                btn.textContent = 'Menyimpan transaksi...';
+
+                var payload = {
+                    idAnggota: idAnggota,
+                    jenis: jenis,
+                    nominal: nominal,
+                    keterangan: keterangan
+                };
+
+                runGas('saveTransaksi', [appState.token, payload], function (res) {
+                    btn.disabled = false;
+                    btn.textContent = 'Simpan & Siapkan Notif WA';
+
+                    if (!res || !res.ok) {
+                        showToast((res && res.message) ? res.message : 'Gagal menyimpan transaksi.', 'error');
+                        return;
+                    }
+
+                    var tx = res.transaksi;
+                    appState.txById[tx.id] = tx;
+
+                    // Optimistic UI & Cache Invalidation
+                    if (appState.cache.dashboard) {
+                        var dash = appState.cache.dashboard;
+                        dash.nextTxId = res.nextTxId || dash.nextTxId;
+                        if (tx.jenis === 'Setor') {
+                            dash.metrics.totalSaldoKas += tx.nominal;
+                            dash.metrics.setorBulanIni += tx.nominal;
+                        } else {
+                            dash.metrics.totalSaldoKas -= tx.nominal;
+                            dash.metrics.tarikBulanIni += tx.nominal;
+                        }
+                        dash.recentTransactions = [tx].concat(dash.recentTransactions || []).slice(0, 5);
+                        if (dash.activeMembers && res.updatedMemberSaldo) {
+                            for (var i = 0; i < dash.activeMembers.length; i++) {
+                                if (dash.activeMembers[i].id === res.updatedMemberSaldo.id) {
+                                    dash.activeMembers[i].saldo = res.updatedMemberSaldo.saldo;
+                                    appState.memberById[res.updatedMemberSaldo.id] = dash.activeMembers[i];
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    appState.cache.riwayat = null;
+                    appState.cache.anggota = null;
+
+                    // Reset form & update next ID badge
+                    document.getElementById('txNominal').value = '';
+                    document.getElementById('txKeterangan').value = '';
+                    var badge = document.getElementById('txNextIdBadge');
+                    if (badge && res.nextTxId) badge.textContent = res.nextTxId;
+                    drawInputForm(appState.cache.dashboard ? appState.cache.dashboard.activeMembers : [], res.nextTxId || 'TAB-AUTO');
+
+                    showToast('Transaksi berhasil disimpan!', 'success');
+                    openReceiptModal(tx, true);
+                }, function (err) {
+                    btn.disabled = false;
+                    btn.textContent = 'Simpan & Siapkan Notif WA';
+                    showToast(err.message, 'error');
+                });
+            };
+
+            // ======================================================================
+            // MODAL STRUK & KIRIM NOTIF WA
+            // ======================================================================
+
+            function openReceiptModal(tx, isJustSaved) {
+                var waUrl = buildWaUrl(tx);
+                var isPengurus = appState.user && appState.user.role === 'pengurus';
+                var title = isJustSaved ? 'Tabungan Berhasil Disimpan' : 'Detail Struk Transaksi';
+                var waBtnHtml = isPengurus
+                    ? '<a class="btn btn-wa btn-block" href="' + escHtml(waUrl) + '" target="_blank" rel="noopener noreferrer" style="margin-bottom:8px;">' +
+                    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' +
+                    'Kirim Notif WA ke Anggota' +
+                    '</a>'
+                    : '';
+
+                var html = '' +
+                    '<div class="modal-head">' +
+                    '<h3>' + escHtml(title) + '</h3>' +
+                    '<button type="button" class="link-btn" id="btnCloseReceiptModal">Tutup</button>' +
+                    '</div>' +
+                    '<div class="receipt-box">' +
+                    '<div class="receipt-line"><span>No. Bukti</span><span>' + escHtml(tx.id) + '</span></div>' +
+                    '<div class="receipt-line"><span>Tanggal</span><span>' + escHtml(formatShortDate(tx.tanggal)) + '</span></div>' +
+                    '<div class="receipt-line"><span>Anggota</span><span>' + escHtml(tx.namaAnggota) + '</span></div>' +
+                    '<div class="receipt-line"><span>No. WhatsApp</span><span>+' + escHtml(tx.noWa) + '</span></div>' +
+                    '<div class="receipt-line"><span>Jenis</span><span>' + escHtml(tx.jenis) + ' Tabungan</span></div>' +
+                    '<div class="receipt-line"><span>Nominal</span><span>' + escHtml(formatRp(tx.nominal)) + '</span></div>' +
+                    '<div class="receipt-line"><span>Saldo Sebelum</span><span>' + escHtml(formatRp(tx.saldoSebelum)) + '</span></div>' +
+                    '<div class="receipt-line"><span>Saldo Terkini</span><span style="color:#047857;">' + escHtml(formatRp(tx.saldoSesudah)) + '</span></div>' +
+                    '<div class="receipt-line"><span>Catatan</span><span>' + escHtml(tx.keterangan || '-') + '</span></div>' +
+                    '<div class="receipt-line"><span>Dicatat Oleh</span><span>' + escHtml(tx.dicatatOleh || '-') + '</span></div>' +
+                    '</div>' +
+                    waBtnHtml +
+                    '<button type="button" class="btn btn-secondary btn-block" id="btnCopyReceiptText">Salin Teks Struk</button>';
+
+                openModal(html);
+
+                document.getElementById('btnCloseReceiptModal').addEventListener('click', closeModal);
+                document.getElementById('btnCopyReceiptText').addEventListener('click', function () {
+                    var text = buildWaReceiptText(tx);
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(function () {
+                            showToast('Teks struk berhasil disalin!', 'success');
+                        });
+                    } else {
+                        showToast('Salin teks tidak didukung browser ini.', 'info');
+                    }
+                });
+            }
+
+            // ======================================================================
+            // RIWAYAT / MUTASI TRANSAKSI (BACKEND SEARCH, FILTER, PAGINATION)
+            // ======================================================================
+
+            function loadRiwayatView(forceServer, appendMode) {
+                var isPengurus = appState.user.role === 'pengurus';
+                var container = document.getElementById(isPengurus ? 'viewPengurusRiwayat' : 'viewAnggotaMutasi');
+
+                if (!forceServer && !appendMode && appState.cache.riwayat) {
+                    renderRiwayatHtml(container, appState.cache.riwayat, isPengurus);
+                    return;
+                }
+
+                if (!appendMode) {
+                    appState.riwayatFilter.offset = 0;
+                    renderRiwayatSkeleton(container, isPengurus);
+                }
+
+                var params = {
+                    search: appState.riwayatFilter.search,
+                    jenis: appState.riwayatFilter.jenis,
+                    limit: appState.riwayatFilter.limit,
+                    offset: appState.riwayatFilter.offset
+                };
+
+                runGas('getTransaksiList', [appState.token, params], function (res) {
+                    if (!res || !res.ok) {
+                        container.innerHTML = '<div class="empty-state">' + escHtml(res ? res.message : 'Gagal memuat riwayat.') + '</div>';
+                        return;
+                    }
+                    if (appendMode && appState.cache.riwayat) {
+                        appState.cache.riwayat.items = appState.cache.riwayat.items.concat(res.items);
+                        appState.cache.riwayat.total = res.total;
+                        appState.cache.riwayat.hasMore = res.hasMore;
+                    } else {
+                        appState.cache.riwayat = res;
+                    }
+                    renderRiwayatHtml(container, appState.cache.riwayat, isPengurus);
+                }, function (err) {
+                    container.innerHTML = '<div class="empty-state">' + escHtml(err.message) + '</div>';
+                });
+            }
+
+            function renderRiwayatSkeleton(container, isPengurus) {
+                container.innerHTML = buildRiwayatFilterHtml(isPengurus) + '<div class="loading-box">Mengambil data transaksi...</div>';
+                bindRiwayatFilterEvents(container, isPengurus);
+            }
+
+            function buildRiwayatFilterHtml(isPengurus) {
+                var f = appState.riwayatFilter;
+                var title = isPengurus ? 'Riwayat Semua Transaksi' : 'Mutasi Tabungan Saya';
+                return '' +
+                    '<div class="section-head" style="margin-top:0;">' +
+                    '<h3>' + title + '</h3>' +
+                    '</div>' +
+                    '<div class="filter-bar">' +
+                    '<form class="search-row" id="riwayatSearchForm" onsubmit="event.preventDefault();">' +
+                    '<input type="text" class="form-control" id="riwayatSearchInput" value="' + escHtml(f.search) + '" placeholder="Cari nama, kode TAB, atau catatan..." />' +
+                    '<button type="submit" class="btn btn-primary btn-sm" style="padding:0 14px;">Cari</button>' +
+                    '</form>' +
+                    '<div class="chip-row">' +
+                    '<button type="button" class="filter-chip ' + (f.jenis === 'Semua' ? 'active' : '') + '" data-rjenis="Semua">Semua</button>' +
+                    '<button type="button" class="filter-chip ' + (f.jenis === 'Setor' ? 'active' : '') + '" data-rjenis="Setor">Setor</button>' +
+                    '<button type="button" class="filter-chip ' + (f.jenis === 'Tarik' ? 'active' : '') + '" data-rjenis="Tarik">Tarik</button>' +
+                    '</div>' +
+                    '</div>';
+            }
+
+            function renderRiwayatHtml(container, res, isPengurus) {
+                var listHtml = '';
+                if (res.items && res.items.length > 0) {
+                    for (var i = 0; i < res.items.length; i++) {
+                        listHtml += renderTransactionCardHtml(res.items[i], isPengurus);
+                    }
+                } else {
+                    listHtml = '<div class="empty-state">Tidak ada transaksi yang cocok dengan pencarian Anda.</div>';
+                }
+
+                var loadMoreHtml = res.hasMore
+                    ? '<div class="load-more-wrap"><button type="button" class="btn btn-secondary btn-sm" id="btnLoadMoreRiwayat">Muat Lebih Banyak (' + res.items.length + ' / ' + res.total + ')</button></div>'
+                    : (res.total > 0 ? '<div class="load-more-wrap" style="font-size:0.75rem;color:#64748b;">Menampilkan semua ' + res.total + ' transaksi</div>' : '');
+
+                container.innerHTML = buildRiwayatFilterHtml(isPengurus) + '<div class="item-list">' + listHtml + '</div>' + loadMoreHtml;
+                bindRiwayatFilterEvents(container, isPengurus);
+
+                var moreBtn = document.getElementById('btnLoadMoreRiwayat');
+                if (moreBtn) {
+                    moreBtn.addEventListener('click', function () {
+                        moreBtn.disabled = true;
+                        moreBtn.textContent = 'Memuat...';
+                        appState.riwayatFilter.offset += appState.riwayatFilter.limit;
+                        loadRiwayatView(true, true);
+                    });
+                }
+            }
+
+            function bindRiwayatFilterEvents(container, isPengurus) {
+                var form = container.querySelector('#riwayatSearchForm');
+                if (form) {
+                    form.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        appState.riwayatFilter.search = String(container.querySelector('#riwayatSearchInput').value || '').trim();
+                        loadRiwayatView(true, false);
+                    });
+                }
+                var chips = container.querySelectorAll('[data-rjenis]');
+                for (var i = 0; i < chips.length; i++) {
+                    chips[i].addEventListener('click', function () {
+                        appState.riwayatFilter.jenis = this.getAttribute('data-rjenis');
+                        loadRiwayatView(true, false);
+                    });
+                }
+            }
+
+            // ======================================================================
+            // KELOLA ANGGOTA (PENGURUS)
+            // ======================================================================
+
+            function loadAnggotaView(forceServer, appendMode) {
+                var container = document.getElementById('viewPengurusAnggota');
+                if (!forceServer && !appendMode && appState.cache.anggota) {
+                    renderAnggotaHtml(container, appState.cache.anggota);
+                    return;
+                }
+                if (!appendMode) {
+                    appState.anggotaFilter.offset = 0;
+                    container.innerHTML = buildAnggotaFilterHtml() + '<div class="loading-box">Memuat data anggota...</div>';
+                    bindAnggotaFilterEvents(container);
+                }
+
+                var params = {
+                    search: appState.anggotaFilter.search,
+                    status: appState.anggotaFilter.status,
+                    limit: appState.anggotaFilter.limit,
+                    offset: appState.anggotaFilter.offset
+                };
+
+                runGas('getAnggotaList', [appState.token, params], function (res) {
+                    if (!res || !res.ok) {
+                        container.innerHTML = '<div class="empty-state">' + escHtml(res ? res.message : 'Gagal memuat anggota.') + '</div>';
+                        return;
+                    }
+                    if (appendMode && appState.cache.anggota) {
+                        appState.cache.anggota.items = appState.cache.anggota.items.concat(res.items);
+                        appState.cache.anggota.total = res.total;
+                        appState.cache.anggota.hasMore = res.hasMore;
+                    } else {
+                        appState.cache.anggota = res;
+                    }
+                    renderAnggotaHtml(container, appState.cache.anggota);
+                }, function (err) {
+                    container.innerHTML = '<div class="empty-state">' + escHtml(err.message) + '</div>';
+                });
+            }
+
+            function buildAnggotaFilterHtml() {
+                var f = appState.anggotaFilter;
+                return '' +
+                    '<div class="section-head" style="margin-top:0;">' +
+                    '<h3>Daftar Anggota</h3>' +
+                    '<button type="button" class="btn btn-primary btn-sm" id="btnOpenAddAnggota">+ Tambah Anggota</button>' +
+                    '</div>' +
+                    '<div class="filter-bar">' +
+                    '<form class="search-row" id="anggotaSearchForm" onsubmit="event.preventDefault();">' +
+                    '<input type="text" class="form-control" id="anggotaSearchInput" value="' + escHtml(f.search) + '" placeholder="Cari nama, ID, atau No. WA..." />' +
+                    '<button type="submit" class="btn btn-primary btn-sm" style="padding:0 14px;">Cari</button>' +
+                    '</form>' +
+                    '<div class="chip-row">' +
+                    '<button type="button" class="filter-chip ' + (f.status === 'Semua' ? 'active' : '') + '" data-astatus="Semua">Semua</button>' +
+                    '<button type="button" class="filter-chip ' + (f.status === 'Aktif' ? 'active' : '') + '" data-astatus="Aktif">Aktif</button>' +
+                    '<button type="button" class="filter-chip ' + (f.status === 'Nonaktif' ? 'active' : '') + '" data-astatus="Nonaktif">Nonaktif</button>' +
+                    '</div>' +
+                    '</div>';
+            }
+
+            function renderAnggotaHtml(container, res) {
+                var listHtml = '';
+                if (res.items && res.items.length > 0) {
+                    for (var i = 0; i < res.items.length; i++) {
+                        var mb = res.items[i];
+                        appState.memberById[mb.id] = mb;
+                        var statusCls = mb.status === 'Aktif' ? 'badge-aktif' : 'badge-nonaktif';
+                        listHtml += '' +
+                            '<div class="tx-card">' +
+                            '<div class="tx-row-top">' +
+                            '<div class="tx-left">' +
+                            '<div class="tx-name">' + escHtml(mb.nama) + '</div>' +
+                            '<div class="tx-id-date">' +
+                            '<span>' + escHtml(mb.id) + '</span>' +
+                            '<span>+' + escHtml(mb.noWa) + '</span>' +
+                            '</div>' +
+                            '</div>' +
+                            '<div class="tx-right">' +
+                            '<div class="tx-nominal setor">' + escHtml(formatRp(mb.saldo)) + '</div>' +
+                            '<span class="badge ' + statusCls + '">' + escHtml(mb.status) + '</span>' +
+                            '</div>' +
+                            '</div>' +
+                            '<div class="tx-row-bottom">' +
+                            '<div class="tx-note">Setor: ' + escHtml(formatRp(mb.totalSetor)) + ' · Tarik: ' + escHtml(formatRp(mb.totalTarik)) + '</div>' +
+                            '<div class="tx-actions">' +
+                            '<button type="button" class="btn btn-secondary btn-sm" data-action="edit-member" data-id="' + escHtml(mb.id) + '">Ubah</button>' +
+                            '</div>' +
+                            '</div>' +
+                            '</div>';
+                    }
+                } else {
+                    listHtml = '<div class="empty-state">Tidak ada data anggota ditemukan.</div>';
+                }
+
+                var loadMoreHtml = res.hasMore
+                    ? '<div class="load-more-wrap"><button type="button" class="btn btn-secondary btn-sm" id="btnLoadMoreAnggota">Muat Lebih Banyak (' + res.items.length + ' / ' + res.total + ')</button></div>'
+                    : (res.total > 0 ? '<div class="load-more-wrap" style="font-size:0.75rem;color:#64748b;">Menampilkan semua ' + res.total + ' anggota</div>' : '');
+
+                container.innerHTML = buildAnggotaFilterHtml() + '<div class="item-list">' + listHtml + '</div>' + loadMoreHtml;
+                bindAnggotaFilterEvents(container);
+
+                var moreBtn = document.getElementById('btnLoadMoreAnggota');
+                if (moreBtn) {
+                    moreBtn.addEventListener('click', function () {
+                        moreBtn.disabled = true;
+                        moreBtn.textContent = 'Memuat...';
+                        appState.anggotaFilter.offset += appState.anggotaFilter.limit;
+                        loadAnggotaView(true, true);
+                    });
+                }
+            }
+
+            function bindAnggotaFilterEvents(container) {
+                var addBtn = container.querySelector('#btnOpenAddAnggota');
+                if (addBtn) {
+                    addBtn.addEventListener('click', function () { openAnggotaModal(null); });
+                }
+                var form = container.querySelector('#anggotaSearchForm');
+                if (form) {
+                    form.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        appState.anggotaFilter.search = String(container.querySelector('#anggotaSearchInput').value || '').trim();
+                        loadAnggotaView(true, false);
+                    });
+                }
+                var chips = container.querySelectorAll('[data-astatus]');
+                for (var i = 0; i < chips.length; i++) {
+                    chips[i].addEventListener('click', function () {
+                        appState.anggotaFilter.status = this.getAttribute('data-astatus');
+                        loadAnggotaView(true, false);
+                    });
+                }
+            }
+
+            function openAnggotaModal(memberObj) {
+                var isEdit = Boolean(memberObj);
+                var title = isEdit ? 'Ubah Data Anggota' : 'Tambah Anggota Baru';
+                var html = '' +
+                    '<div class="modal-head">' +
+                    '<h3>' + title + '</h3>' +
+                    '<button type="button" class="link-btn" id="btnCloseAnggotaModal">Batal</button>' +
+                    '</div>' +
+                    '<form id="anggotaForm" onsubmit="event.preventDefault();">' +
+                    '<div class="form-group">' +
+                    '<label class="form-label" for="mbNama">Nama Lengkap Anggota</label>' +
+                    '<input type="text" class="form-control" id="mbNama" value="' + escHtml(isEdit ? memberObj.nama : '') + '" placeholder="Contoh: Sahabat Ahmad" required />' +
+                    '</div>' +
+                    '<div class="form-group">' +
+                    '<label class="form-label" for="mbWa">Nomor WhatsApp Aktif</label>' +
+                    '<input type="tel" class="form-control" id="mbWa" value="' + escHtml(isEdit ? memberObj.noWa : '') + '" placeholder="Contoh: 081234567890" required />' +
+                    '</div>' +
+                    '<div class="form-group">' +
+                    '<label class="form-label" for="mbPin">' + (isEdit ? 'Reset PIN Baru (Kosongkan jika tidak diubah)' : 'PIN Login Anggota (Default: 123456)') + '</label>' +
+                    '<input type="text" inputmode="numeric" class="form-control" id="mbPin" placeholder="' + (isEdit ? 'Isi 4-8 digit jika ingin reset PIN' : '123456') + '" />' +
+                    '</div>' +
+                    (isEdit ? (
+                        '<div class="form-group">' +
+                        '<label class="form-label" for="mbStatus">Status Keanggotaan</label>' +
+                        '<select class="form-control" id="mbStatus">' +
+                        '<option value="Aktif" ' + (memberObj.status === 'Aktif' ? 'selected' : '') + '>Aktif</option>' +
+                        '<option value="Nonaktif" ' + (memberObj.status === 'Nonaktif' ? 'selected' : '') + '>Nonaktif</option>' +
+                        '</select>' +
+                        '</div>'
+                    ) : '') +
+                    '<button type="submit" class="btn btn-primary btn-block" id="btnSaveAnggota">' +
+                    (isEdit ? 'Simpan Perubahan' : 'Daftarkan Anggota') +
+                    '</button>' +
+                    '</form>';
+
+                openModal(html);
+
+                document.getElementById('btnCloseAnggotaModal').addEventListener('click', closeModal);
+                document.getElementById('anggotaForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var btn = document.getElementById('btnSaveAnggota');
+                    var payload = {
+                        mode: isEdit ? 'edit' : 'create',
+                        idAnggota: isEdit ? memberObj.id : '',
+                        nama: String(document.getElementById('mbNama').value || '').trim(),
+                        noWa: String(document.getElementById('mbWa').value || '').trim(),
+                        pin: String(document.getElementById('mbPin').value || '').trim(),
+                        status: isEdit ? String(document.getElementById('mbStatus').value) : 'Aktif'
+                    };
+
+                    btn.disabled = true;
+                    btn.textContent = 'Menyimpan...';
+
+                    runGas('saveAnggota', [appState.token, payload], function (res) {
+                        btn.disabled = false;
+                        btn.textContent = isEdit ? 'Simpan Perubahan' : 'Daftarkan Anggota';
+                        if (!res || !res.ok) {
+                            showToast((res && res.message) ? res.message : 'Gagal menyimpan data anggota.', 'error');
+                            return;
+                        }
+                        closeModal();
+                        showToast(res.message, 'success');
+                        appState.cache.anggota = null;
+                        appState.cache.dashboard = null;
+                        loadAnggotaView(true, false);
+                    }, function (err) {
+                        btn.disabled = false;
+                        btn.textContent = isEdit ? 'Simpan Perubahan' : 'Daftarkan Anggota';
+                        showToast(err.message, 'error');
+                    });
+                });
+            }
+
+            // ======================================================================
+            // MENU LAINNYA (PENGURUS) & AKUN (ANGGOTA) & UBAH PIN
+            // ======================================================================
+
+            function openLainnyaSheet() {
+                var html = '' +
+                    '<div class="modal-head">' +
+                    '<h3>Menu Lainnya</h3>' +
+                    '<button type="button" class="link-btn" id="btnCloseLainnya">Tutup</button>' +
+                    '</div>' +
+                    '<button type="button" class="menu-list-btn" id="btnExportCsv">' +
+                    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' +
+                    'Unduh Laporan Tabungan (CSV / Excel)' +
+                    '</button>' +
+                    '<button type="button" class="menu-list-btn" id="btnSheetRefresh">' +
+                    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>' +
+                    'Segarkan Data dari Google Sheets' +
+                    '</button>' +
+                    '<button type="button" class="menu-list-btn" id="btnOpenChangePin">' +
+                    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' +
+                    'Ubah PIN Pengurus' +
+                    '</button>' +
+                    '<button type="button" class="menu-list-btn" id="btnAndroidTip">' +
+                    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>' +
+                    'Cara Pasang Jadi Ikon Android' +
+                    '</button>' +
+                    '<button type="button" class="menu-list-btn danger" id="btnLogoutPengurus">' +
+                    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>' +
+                    'Keluar dari Akun' +
+                    '</button>';
+
+                openModal(html);
+
+                document.getElementById('btnCloseLainnya').addEventListener('click', closeModal);
+                document.getElementById('btnSheetRefresh').addEventListener('click', function () {
+                    closeModal();
+                    forceRefreshCurrentTab();
+                });
+                document.getElementById('btnOpenChangePin').addEventListener('click', openChangePinModal);
+                document.getElementById('btnAndroidTip').addEventListener('click', openAndroidTipModal);
+                document.getElementById('btnLogoutPengurus').addEventListener('click', function () {
+                    closeModal();
+                    forceLogout('Anda telah keluar dari aplikasi SABAR.');
+                });
+                document.getElementById('btnExportCsv').addEventListener('click', function () {
+                    var btn = this;
+                    btn.disabled = true;
+                    btn.textContent = 'Menyiapkan berkas CSV...';
+                    runGas('exportLaporanCsv', [appState.token, appState.riwayatFilter], function (res) {
+                        btn.disabled = false;
+                        if (!res || !res.ok) {
+                            showToast((res && res.message) ? res.message : 'Gagal membuat laporan.', 'error');
+                            return;
+                        }
+                        var blob = new Blob([res.csvContent], { type: 'text/csv;charset=utf-8;' });
+                        var url = URL.createObjectURL(blob);
+                        var a = document.createElement('a');
+                        a.href = url;
+                        a.download = res.filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                        closeModal();
+                        showToast('Laporan CSV berhasil diunduh.', 'success');
+                    }, function (err) {
+                        btn.disabled = false;
+                        showToast(err.message, 'error');
+                    });
+                });
+            }
+
+            function renderAnggotaAkunView() {
+                var u = appState.user;
+                var html = '' +
+                    '<div class="section-head" style="margin-top:0;"><h3>Akun Anggota</h3></div>' +
+                    '<div class="card" style="margin-bottom:12px;">' +
+                    '<div class="receipt-line"><span>Nama Lengkap</span><span>' + escHtml(u.nama) + '</span></div>' +
+                    '<div class="receipt-line"><span>ID Anggota</span><span>' + escHtml(u.id) + '</span></div>' +
+                    '<div class="receipt-line"><span>No. WhatsApp</span><span>+' + escHtml(u.noWa || '-') + '</span></div>' +
+                    '</div>' +
+                    '<button type="button" class="menu-list-btn" id="btnAnggotaChangePin">Ubah PIN Keamanan Saya</button>' +
+                    '<button type="button" class="menu-list-btn" id="btnAnggotaAndroidTip">Cara Pasang Jadi Ikon Android</button>' +
+                    '<button type="button" class="menu-list-btn danger" id="btnAnggotaLogout">Keluar dari Akun</button>';
+
+                var container = document.getElementById('viewAnggotaAkun');
+                container.innerHTML = html;
+
+                document.getElementById('btnAnggotaChangePin').addEventListener('click', openChangePinModal);
+                document.getElementById('btnAnggotaAndroidTip').addEventListener('click', openAndroidTipModal);
+                document.getElementById('btnAnggotaLogout').addEventListener('click', function () {
+                    forceLogout('Anda telah keluar dari aplikasi SABAR.');
+                });
+            }
+
+            function openChangePinModal() {
+                var html = '' +
+                    '<div class="modal-head">' +
+                    '<h3>Ubah PIN Keamanan</h3>' +
+                    '<button type="button" class="link-btn" id="btnClosePinModal">Batal</button>' +
+                    '</div>' +
+                    '<form id="changePinForm" onsubmit="event.preventDefault();">' +
+                    '<div class="form-group">' +
+                    '<label class="form-label" for="oldPinInp">PIN Lama</label>' +
+                    '<input type="password" inputmode="numeric" class="form-control" id="oldPinInp" required />' +
+                    '</div>' +
+                    '<div class="form-group">' +
+                    '<label class="form-label" for="newPinInp">PIN Baru (4-8 digit angka)</label>' +
+                    '<input type="password" inputmode="numeric" class="form-control" id="newPinInp" required />' +
+                    '</div>' +
+                    '<button type="submit" class="btn btn-primary btn-block" id="btnSubmitPin">Simpan PIN Baru</button>' +
+                    '</form>';
+
+                openModal(html);
+                document.getElementById('btnClosePinModal').addEventListener('click', closeModal);
+                document.getElementById('changePinForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var btn = document.getElementById('btnSubmitPin');
+                    var oldPin = String(document.getElementById('oldPinInp').value || '').trim();
+                    var newPin = String(document.getElementById('newPinInp').value || '').trim();
+
+                    btn.disabled = true;
+                    btn.textContent = 'Menyimpan...';
+                    runGas('changeMyPin', [appState.token, oldPin, newPin], function (res) {
+                        btn.disabled = false;
+                        btn.textContent = 'Simpan PIN Baru';
+                        if (res && res.ok) {
+                            closeModal();
+                            showToast(res.message, 'success');
+                        } else {
+                            showToast((res && res.message) ? res.message : 'Gagal mengubah PIN.', 'error');
+                        }
+                    }, function (err) {
+                        btn.disabled = false;
+                        btn.textContent = 'Simpan PIN Baru';
+                        showToast(err.message, 'error');
+                    });
+                });
+            }
+
+            function openAndroidTipModal() {
+                var html = '' +
+                    '<div class="modal-head">' +
+                    '<h3>Pasang di Layar Utama Android</h3>' +
+                    '<button type="button" class="link-btn" id="btnCloseTip">Tutup</button>' +
+                    '</div>' +
+                    '<div class="receipt-box" style="line-height:1.6;">' +
+                    '1. Buka tautan aplikasi <strong>SABAR</strong> menggunakan browser <strong>Google Chrome</strong> di HP Android.<br>' +
+                    '2. Ketuk ikon <strong>titik tiga (⋮)</strong> di pojok kanan atas Chrome.<br>' +
+                    '3. Pilih menu <strong>Tambahkan ke Layar Utama</strong> (<em>Add to Home Screen</em>).<br>' +
+                    '4. Beri nama <strong>SABAR Ansor</strong> lalu ketuk <strong>Tambahkan</strong>.<br><br>' +
+                    'Aplikasi akan tampil seperti ikon aplikasi Android di layar depan HP Anda.' +
+                    '</div>';
+                openModal(html);
+                document.getElementById('btnCloseTip').addEventListener('click', closeModal);
+            }
+
+            // ======================================================================
+            // REFRESH & EVENT DELEGATION GLOBAL
+            // ======================================================================
+
+            function forceRefreshCurrentTab() {
+                var btn = document.getElementById('btnForceRefresh');
+                btn.classList.add('spinning');
+                setTimeout(function () { btn.classList.remove('spinning'); }, 800);
+
+                if (appState.currentTab === 'p-beranda' || appState.currentTab === 'a-beranda') {
+                    appState.cache.dashboard = null;
+                    loadDashboardView(true);
+                } else if (appState.currentTab === 'p-riwayat' || appState.currentTab === 'a-mutasi') {
+                    appState.cache.riwayat = null;
+                    loadRiwayatView(true, false);
+                } else if (appState.currentTab === 'p-anggota') {
+                    appState.cache.anggota = null;
+                    loadAnggotaView(true, false);
+                } else if (appState.currentTab === 'p-input') {
+                    appState.cache.dashboard = null;
+                    renderPengurusInputView();
+                }
+                showToast('Menyegarkan data terbaru...', 'info');
+            }
+
+            document.getElementById('btnForceRefresh').addEventListener('click', forceRefreshCurrentTab);
+
+            // Bottom Nav Event Delegation
+            function bindBottomNav(navId) {
+                document.getElementById(navId).addEventListener('click', function (e) {
+                    var btn = e.target.closest('.nav-item');
+                    if (!btn) return;
+                    var tab = btn.getAttribute('data-tab');
+                    if (tab) switchTab(tab);
+                });
+            }
+            bindBottomNav('navPengurus');
+            bindBottomNav('navAnggota');
+
+            // Safe Event Delegation inside Main Content (Anti-Inline-Onclick)
+            document.getElementById('mainContent').addEventListener('click', function (e) {
+                var jumpBtn = e.target.closest('[data-jump]');
+                if (jumpBtn) {
+                    switchTab(jumpBtn.getAttribute('data-jump'));
+                    return;
+                }
+                var actionBtn = e.target.closest('[data-action]');
+                if (!actionBtn) return;
+
+                var action = actionBtn.getAttribute('data-action');
+                var itemId = actionBtn.getAttribute('data-id');
+
+                if (action === 'view-receipt' && itemId && appState.txById[itemId]) {
+                    openReceiptModal(appState.txById[itemId], false);
+                } else if (action === 'edit-member' && itemId && appState.memberById[itemId]) {
+                    openAnggotaModal(appState.memberById[itemId]);
+                }
+            });
+
+            // ======================================================================
+            // BOOTSTRAP AWAL
+            // ======================================================================
+
+            function initApp() {
+                if (!HAS_GAS) {
+                    document.getElementById('previewNotice').classList.remove('hidden');
+                }
+                try {
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        var parsed = JSON.parse(raw);
+                        if (parsed && parsed.token && parsed.user) {
+                            appState.token = parsed.token;
+                            appState.user = parsed.user;
+                            enterAppShell();
+                            return;
+                        }
+                    }
+                } catch (e) { }
+                showLoginView();
+            }
+
+            initApp();
+        })();
+    </script>
+</body>
+
+</html>
